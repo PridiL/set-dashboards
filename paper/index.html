@@ -229,7 +229,7 @@ function renderFutures(message){
   };
 }
 /* TFEX volume by investor type, precious metals and currencies: investors.json, written Mon-Fri
-   07:00 by collect_investors.py. */
+   20:00 by collect_investors.py. */
 let INV = null;
 function invSvg(){
   const L = 232, w = (FB_W - L) / 6, cx = [L / 2, ...[0, 1, 2, 3, 4, 5].map(k => L + w * (k + .5))];
@@ -267,12 +267,12 @@ function renderInvestors(){
   const { svg, H } = invSvg();
   host.innerHTML = '<div class="paper-bar"><h3>TFEX volume by investor type</h3><button type="button" data-do="png">Save as PNG</button></div>' +
     '<div class="paper-scroll"><div class="paper-fig">' + svg + '</div></div>' +
-    '<p class="note">Contracts bought and sold on ' + fbDay(INV.as_of) + ' and since 1 January. Source: TFEX, updated Mon–Fri 07:00.</p>';
+    '<p class="note">Contracts bought and sold on ' + fbDay(INV.as_of) + ' and since 1 January. Source: TFEX, updated Mon–Fri 20:00.</p>';
   host.querySelector('button').onclick = e => svgPng(svg, FB_W, H, 'TFEX_Investor_Types_' + INV.as_of + '.png')
     .catch(() => { e.target.textContent = 'Could not save, try again'; });
 }
 
-/* Daily quotation, currency and precious metal futures: quotes.json, written Mon-Fri 07:05 by
+/* Daily quotation, currency and precious metal futures: quotes.json, written Mon-Fri 20:00 by
    collect_quotes.py (Change = close - previous settlement, as in the paper). */
 let QT = null;
 const QT_COLS = [['Symbol', 116], ['Contract|Month', 112], ['Open', 92], ['High', 92], ['Low', 92], ['Close', 92], ['Settlement|Price', 118],
@@ -308,7 +308,7 @@ function renderQuotes(){
     box.className = 'paper-item'; box.dataset.table = n;
     box.innerHTML = '<div class="paper-bar"><h3>' + esc(t.title) + ', daily quotation</h3><button type="button" data-do="png">Save as PNG</button></div>' +
       '<div class="paper-scroll"><div class="paper-fig">' + svg + '</div></div><p class="note">Trading day ' + fbDay(QT.as_of) +
-      '. Change is the close minus the previous settlement price. Source: TFEX, updated Mon–Fri 07:05.</p>';
+      '. Change is the close minus the previous settlement price. Source: TFEX, updated Mon–Fri 20:00.</p>';
     box.querySelector('button').onclick = e => svgPng(svg, FB_W, H, 'TFEX_' + t.title.replace(/ /g, '_') + '_' + QT.as_of + '.png')
       .catch(() => { e.target.textContent = 'Could not save, try again'; });
     host.append(box);
