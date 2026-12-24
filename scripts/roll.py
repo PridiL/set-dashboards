@@ -3,6 +3,13 @@
 from datetime import date, timedelta
 
 DAYS_BEFORE = 2
+QUARTERLY_FIRST = {"EUR", "JPY"}        # the months in between hardly trade (user, 2026-12-24)
+
+
+def front_order(root, symbol, ltd):
+    """Sort key, first = front contract: nearest month, for EUR and JPY the nearest Mar/Jun/Sep/Dec before any other."""
+    return root in QUARTERLY_FIRST and symbol[-3] not in "HMUZ", ltd
+
 
 # In-page fetch of the exchange's holidays, this year and the next (the next one is published late in the year).
 HOLIDAYS_JS = """async year => { const out = [];

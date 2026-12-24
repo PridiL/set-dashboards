@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from roll import HOLIDAYS_JS, roll_day
+from roll import HOLIDAYS_JS, front_order, roll_day
 from seen import remember
 
 HERE = Path(__file__).resolve().parent
@@ -63,7 +63,7 @@ def tfex_contracts():
               const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.json(); };
               const raw = await get('/api/set/tfex/series/list'), all = Array.isArray(raw) ? raw : raw.series, out = [];
               for (const root of roots) out.push(...all.filter(x => x.instrumentId === root + '_FC')
-                .sort((a, b) => a.lastTradingDate < b.lastTradingDate ? -1 : 1).slice(0, 3).map(x => [root, x.symbol]));
+                .sort((a, b) => a.lastTradingDate < b.lastTradingDate ? -1 : 1).slice(0, 6).map(x => [root, x.symbol]));
               return Promise.all(out.map(async ([root, s]) => {
                 const d = await get('/api/set/tfex/series/' + s + '/info');
                 return { root, symbol: s, ltd: d.lastTradingDate, tick: d.tickSize, factor: d.priceQuotationFactor, im: d.im };
@@ -198,7 +198,7 @@ def build(now):
         m = snapshot(now, {b[0] for b in ex.submit(minute_bars, "TFEX:GO1!").result()})
         # the nearest contract on the snapshot's day that is not yet 2 trading days from its last (roll.py)
         front = {root: min((c for c in known.values() if c["root"] == root and roll_day(c["ltd"], holidays) > f"{m:%Y-%m-%d}"),
-                           key=lambda c: c["ltd"]) for root, *_ in PRODUCTS}
+                           key=lambda c: front_order(root, c["symbol"], c["ltd"])) for root, *_ in PRODUCTS}
         f_fut = {c["symbol"]: ex.submit(minute_bars, tv_symbol(c["symbol"])) for c in front.values()}
         spot = {s: f.result() for s, f in f_spot.items()}
         fut = {s: f.result() for s, f in f_fut.items()}
