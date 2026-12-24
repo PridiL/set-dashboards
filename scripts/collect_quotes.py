@@ -87,7 +87,7 @@ def chosen(series, hist, as_of, holidays):
     for title, size, products in TABLES:
         group = []
         for root, months, dp in products:
-            mine = sorted((s for s in series if s["instrumentId"] == root + "_FC"), key=lambda s: front_order(root, s["symbol"], s["ltd"]))
+            mine = sorted((s for s in series if s["instrumentId"] == root + "_FC"), key=lambda s: front_order(root, s["symbol"], s["ltd"]) if months else s["ltd"])
             if not mine:
                 raise RuntimeError(f"TFEX lists no {root} contract")
             group += [(s["symbol"], dp) for s in mine[:months]]
