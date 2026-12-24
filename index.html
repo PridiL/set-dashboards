@@ -127,8 +127,8 @@ const VIEWS = [
   { key: "sector",  label: "Sector RRG",    name: "SET sector rotation (RRG)",
     url: "https://pridil.github.io/set-sector-rrg/",        maxAgeH: 76, cadence: "Mon–Fri 18:00" },
   /* one section of the COT dashboard (?view=paper); futures table Mon-Fri, so longest gap Fri -> Mon */
-  { key: "paper",   label: "Derivatives Paper", name: "COT cards + TFEX futures table for the Derivatives Paper",
-    url: "https://pridil.github.io/cot-barchart-dashboard/?view=paper", maxAgeH: 76, cadence: "futures table Mon–Fri 10:17, COT Thu + Sat 08:00" },
+  { key: "paper",   label: "Derivatives Paper", name: "COT cards + TFEX futures and investor-type tables for the Derivatives Paper",
+    url: "https://pridil.github.io/cot-barchart-dashboard/?view=paper", maxAgeH: 76, cadence: "investor types Mon–Fri 07:00, futures table 10:17, COT Thu + Sat 08:00" },
 ];
 const STORE = "pridi-set-tab";   /* same origin as the Forex hub: keep its own key */
 
