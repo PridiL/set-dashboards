@@ -87,11 +87,12 @@ body {
   <section class="card" id="paper"><h2>For Derivatives Paper</h2>
     <div class="paper-item" id="paper-futures"></div>
     <div class="paper-item" id="paper-investors"></div>
+    <div id="paper-quotes"></div>
   </section>
   <iframe id="cot" src="../../cot-barchart-dashboard/?view=paper" title="COT cards for the Derivatives Paper"></iframe>
 </div>
 <script>
-/* The Derivatives Paper tab of the SET Dashboards hub: two TFEX tables with PNG export, then the COT cards. */
+/* The Derivatives Paper tab of the SET Dashboards hub: TFEX tables with PNG export, then the COT cards. */
 const mq = window.matchMedia('(prefers-color-scheme: dark)');
 const syncSys = () => document.documentElement.classList.toggle('sys-dark', mq.matches);
 mq.addEventListener('change', syncSys); syncSys();
@@ -271,6 +272,49 @@ function renderInvestors(){
     .catch(() => { e.target.textContent = 'Could not save, try again'; });
 }
 
+/* Daily quotation, currency and precious metal futures: quotes.json, written Mon-Fri 07:05 by
+   collect_quotes.py (Change = close - previous settlement, as in the paper). */
+let QT = null;
+const QT_COLS = [['Symbol', 116], ['Contract|Month', 112], ['Open', 92], ['High', 92], ['Low', 92], ['Close', 92], ['Settlement|Price', 118],
+  ['Change', 102], ['%|Change', 92], ['Volume|(Contract)', 114], ['Open Interest|(Contract)', 134]];
+function qtCells(r){
+  return [r.symbol, r.month, ...r.v.map((v, k) => v == null ? '-' : k < 6 ? fbNum(v, r.dp) : k === 6 ? fbNum(v) + '%' : fmtInt(v))];
+}
+function qtSvg(t, n){
+  const HEAD = 62, ROW = 37, size = Math.max(t.size, t.rows.length), H = HEAD + 8 + ROW * size + 6, seps = [];
+  QT_COLS.slice(0, -1).reduce((x, [, w]) => (seps.push(x + w), x + w), 0);
+  const cx = midpoints(seps), id = 'qtg' + n;
+  const text = (x, y, s, a) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" ' + a + '>' + esc(s) + '</text>';
+  let h = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eeeff0"/></linearGradient></defs>' +
+    '<rect width="' + FB_W + '" height="' + H + '" fill="#ffffff"/><rect y="' + HEAD + '" width="' + FB_W + '" height="' + (H - HEAD) + '" fill="url(#' + id + ')"/>' +
+    '<path d="M0 ' + HEAD + 'V14a14 14 0 0 1 14 -14H' + (FB_W - 14) + 'a14 14 0 0 1 14 14V' + HEAD + 'Z" fill="#cbcbcb"/>';
+  QT_COLS.forEach(([name], k) => name.split('|').forEach((s, i, all) => {
+    h += text(cx[k], all.length > 1 ? 26 + i * 21 : 37, s, 'font-size="16.5" font-weight="700" fill="#3a3a3c"'); }));
+  for (let i = 0; i < size; i++) {          // the paper's layout: unused rows print '-'
+    const y = HEAD + 8 + i * ROW, r = t.rows[i];
+    if (i % 2) h += '<rect y="' + y + '" width="' + FB_W + '" height="' + ROW + '" fill="#000000" fill-opacity="0.09"/>';
+    (r ? qtCells(r) : QT_COLS.map(() => '-')).forEach((s, k) => {
+      h += text(cx[k], y + 25, s, 'data-qt="' + (r ? r.symbol : '') + '" font-size="17" fill="#111111"'); });
+  }
+  h += '<path d="' + seps.map(x => 'M' + x + ' 10V' + (HEAD - 10) + 'M' + x + ' ' + (HEAD + 8) + 'V' + (H - 6)).join('') + '" stroke="#bcbec2" fill="none"/>';
+  return { H, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + FB_W + ' ' + H + '" width="' + FB_W + '" height="' + H + '" role="img" aria-label="' +
+    esc(t.title) + ', daily quotation" font-family="' + PAPER_FONT + '">' + h + '</svg>' };
+}
+function renderQuotes(){
+  const host = document.getElementById('paper-quotes');
+  host.innerHTML = '';
+  QT.tables.forEach((t, n) => {
+    const { svg, H } = qtSvg(t, n), box = document.createElement('div');
+    box.className = 'paper-item'; box.dataset.table = n;
+    box.innerHTML = '<div class="paper-bar"><h3>' + esc(t.title) + ', daily quotation</h3><button type="button" data-do="png">Save as PNG</button></div>' +
+      '<div class="paper-scroll"><div class="paper-fig">' + svg + '</div></div><p class="note">Trading day ' + fbDay(QT.as_of) +
+      '. Change is the close minus the previous settlement price. Source: TFEX, updated Mon–Fri 07:05.</p>';
+    box.querySelector('button').onclick = e => svgPng(svg, FB_W, H, 'TFEX_' + t.title.replace(/ /g, '_') + '_' + QT.as_of + '.png')
+      .catch(() => { e.target.textContent = 'Could not save, try again'; });
+    host.append(box);
+  });
+}
+
 async function load(file, id, use){
   try {
     const r = await fetch(file + '?t=' + Date.now(), { cache: 'no-store' });
@@ -282,6 +326,7 @@ async function load(file, id, use){
 }
 load('futures.json', 'paper-futures', d => { FB = d; renderFutures(); });
 load('investors.json', 'paper-investors', d => { INV = d; renderInvestors(); });
+load('quotes.json', 'paper-quotes', d => { QT = d; renderQuotes(); });
 
 /* The COT cards stay on the COT dashboard, which owns their data; they are framed below the
    tables at their full height, without that page's own heading and margins. */
