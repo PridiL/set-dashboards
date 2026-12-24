@@ -126,9 +126,9 @@ const VIEWS = [
     url: "https://pridil.github.io/set-breadth/",           maxAgeH: 76, cadence: "Mon–Fri 18:00" },
   { key: "sector",  label: "Sector RRG",    name: "SET sector rotation (RRG)",
     url: "https://pridil.github.io/set-sector-rrg/",        maxAgeH: 76, cadence: "Mon–Fri 18:00" },
-  /* one section of the COT dashboard (?view=paper); futures table Mon-Fri, so longest gap Fri -> Mon */
+  /* part of this site (paper/): two TFEX tables, then the COT cards framed from the COT dashboard; futures table Mon-Fri, so longest gap Fri -> Mon */
   { key: "paper",   label: "Derivatives Paper", name: "COT cards + TFEX futures and investor-type tables for the Derivatives Paper",
-    url: "https://pridil.github.io/cot-barchart-dashboard/?view=paper", maxAgeH: 76, cadence: "investor types Mon–Fri 07:00, futures table 10:17, COT Thu + Sat 08:00" },
+    url: "https://pridil.github.io/set-dashboards/paper/", fresh: true, maxAgeH: 76, cadence: "investor types Mon–Fri 07:00, futures table 10:17, COT Thu + Sat 08:00" },
 ];
 const STORE = "pridi-set-tab";   /* same origin as the Forex hub: keep its own key */
 
@@ -189,7 +189,8 @@ function show(key, sub){
     statusEl.querySelector(".spin").style.display = "";
     statusEl.classList.remove("hide");
     f = document.createElement("iframe");
-    f.src = view.url + (sub ? "#" + sub : "");
+    /* GitHub lets browsers reuse a page for 10 minutes; fresh: always ask for the newest */
+    f.src = view.url + (view.fresh ? "?v=" + Date.now() : "") + (sub ? "#" + sub : "");
     f.title = view.name;
     f.addEventListener("load", () => {
       if (active === view.key){ statusEl.classList.add("hide"); writeHash(); }
@@ -213,7 +214,7 @@ function show(key, sub){
 
 document.getElementById("reload").addEventListener("click", () => {
   const f = frames[active];
-  if (f){ statusText.textContent = "Reloading…"; statusEl.classList.remove("hide"); f.src = f.src; }
+  if (f){ statusText.textContent = "Reloading…"; statusEl.classList.remove("hide"); f.src = f.src.replace(/\?v=\d+/, "?v=" + Date.now()); }
 });
 addEventListener("hashchange", () => { const h = parseHash(); show(h.key, h.sub); });
 

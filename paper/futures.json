@@ -1,0 +1,161 @@
+{
+ "as_of": "2026-12-23",
+ "at": "10:00",
+ "margin_file_date": "2026-08-25",
+ "rows": [
+  {
+   "root": "GO",
+   "symbol": "GOZ26",
+   "ltd": "2026-12-29",
+   "tick_value": 30.0,
+   "dp": 2,
+   "margin": [
+    113680.0,
+    79900.8,
+    34428.8
+   ],
+   "tfex_im": 105420,
+   "premium": 1.63,
+   "futures": 3608.7,
+   "spot": 3607.07,
+   "traded": "2026-12-23 09:59"
+  },
+  {
+   "root": "GF10",
+   "symbol": "GF10Z26",
+   "ltd": "2026-12-29",
+   "tick_value": 100,
+   "dp": 2,
+   "margin": [
+    53354.0,
+    37500.24,
+    16158.64
+   ],
+   "tfex_im": 50204,
+   "premium": 320.0,
+   "futures": 58420.0,
+   "spot": 58100.0,
+   "traded": "2026-12-23 09:54"
+  },
+  {
+   "root": "SVF",
+   "symbol": "SVFZ26",
+   "ltd": "2026-12-29",
+   "tick_value": 30.0,
+   "dp": 2,
+   "margin": [
+    33985.0,
+    23886.6,
+    10292.6
+   ],
+   "tfex_im": 26320,
+   "premium": 0.0,
+   "futures": 41.59,
+   "spot": 41.5885,
+   "traded": "2026-12-23 09:56"
+  },
+  {
+   "root": "USD",
+   "symbol": "USDZ26",
+   "ltd": "2026-12-29",
+   "tick_value": 10.0,
+   "dp": 2,
+   "margin": [
+    805.0,
+    565.8,
+    243.8
+   ],
+   "tfex_im": 770,
+   "premium": -0.01,
+   "futures": 34.04,
+   "spot": 34.046,
+   "traded": "2026-12-23 09:51"
+  },
+  {
+   "root": "EURUSD",
+   "symbol": "EURUSDZ26",
+   "ltd": "2026-12-29",
+   "tick_value": 3.0,
+   "dp": 4,
+   "margin": [
+    735.0,
+    516.6,
+    222.6
+   ],
+   "tfex_im": 665,
+   "premium": 0.0003,
+   "futures": 1.0695,
+   "spot": 1.06918,
+   "traded": "2026-12-22 19:51"
+  },
+  {
+   "root": "USDJPY",
+   "symbol": "USDJPYZ26",
+   "ltd": "2026-12-29",
+   "tick_value": 3.0,
+   "dp": 3,
+   "margin": [
+    1400.0,
+    984.0,
+    424.0
+   ],
+   "tfex_im": 1225,
+   "premium": -0.106,
+   "futures": 161.56,
+   "spot": 161.666,
+   "traded": "2026-12-23 08:38"
+  },
+  {
+   "root": "EUR",
+   "symbol": "EURZ26",
+   "ltd": "2026-12-29",
+   "tick_value": 10.0,
+   "dp": 4,
+   "margin": [
+    805.0,
+    565.8,
+    243.8
+   ],
+   "tfex_im": 770,
+   "premium": -0.0418,
+   "futures": 36.44,
+   "spot": 36.48185,
+   "traded": "2026-12-21 11:54"
+  },
+  {
+   "root": "JPY",
+   "symbol": "JPYZ26",
+   "ltd": "2026-12-29",
+   "tick_value": 10.0,
+   "dp": 4,
+   "margin": [
+    595.0,
+    418.2,
+    180.2
+   ],
+   "tfex_im": 560,
+   "premium": -0.0189,
+   "futures": 21.12,
+   "spot": 21.1389,
+   "traded": "2026-12-21 14:47"
+  },
+  {
+   "root": "MGO",
+   "symbol": "MGOZ26",
+   "ltd": "2026-12-29",
+   "tick_value": 3.0,
+   "dp": 2,
+   "margin": [
+    11368.0,
+    7990.08,
+    3442.88
+   ],
+   "tfex_im": 10542,
+   "premium": 1.04,
+   "futures": 3608.0,
+   "spot": 3606.96,
+   "traded": "2026-12-23 09:58"
+  }
+ ],
+ "updated": "2026-12-24 09:33"
+}
