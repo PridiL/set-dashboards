@@ -26,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from roll import HOLIDAYS_JS, roll_day
 from seen import remember
 
 HERE = Path(__file__).resolve().parent
@@ -50,7 +51,7 @@ SPOTS = ["OANDA:XAUUSD", "OANDA:XAGUSD", "OANDA:EURUSD", "OANDA:USDJPY", "FX_IDC
 
 
 def tfex_contracts():
-    """{root: [{symbol, ltd, tick_value, im}, nearest first]} from the TFEX site (needs a real browser: Incapsula)."""
+    """({root: [{symbol, ltd, tick_value, im}, nearest first]}, exchange holidays) from the TFEX site (needs a real browser: Incapsula)."""
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -62,19 +63,20 @@ def tfex_contracts():
               const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.json(); };
               const raw = await get('/api/set/tfex/series/list'), all = Array.isArray(raw) ? raw : raw.series, out = [];
               for (const root of roots) out.push(...all.filter(x => x.instrumentId === root + '_FC')
-                .sort((a, b) => a.lastTradingDate < b.lastTradingDate ? -1 : 1).slice(0, 2).map(x => [root, x.symbol]));
+                .sort((a, b) => a.lastTradingDate < b.lastTradingDate ? -1 : 1).slice(0, 3).map(x => [root, x.symbol]));
               return Promise.all(out.map(async ([root, s]) => {
                 const d = await get('/api/set/tfex/series/' + s + '/info');
                 return { root, symbol: s, ltd: d.lastTradingDate, tick: d.tickSize, factor: d.priceQuotationFactor, im: d.im };
               }));
             }""", [r for r, *_ in PRODUCTS])
+            holidays = set(page.evaluate(HOLIDAYS_JS, datetime.now(ICT).year))
         finally:
             browser.close()
     out = {}
     for r in rows:
         r["tick_value"] = round(r.pop("tick") * r.pop("factor"), 4)
         out.setdefault(r["root"], []).append(r)
-    return out
+    return out, holidays
 
 
 def tv_symbol(series):
@@ -191,11 +193,11 @@ def build(now):
     with ThreadPoolExecutor(8) as ex:
         f_tfex, f_gta = ex.submit(tfex_contracts), ex.submit(gta_mid)
         f_spot = {s: ex.submit(spot_bars, s) for s in SPOTS}
-        contracts, (gta, gta_from) = f_tfex.result(), f_gta.result()
+        (contracts, holidays), (gta, gta_from) = f_tfex.result(), f_gta.result()
         known = remember("futures", {c["symbol"]: c for cs in contracts.values() for c in cs}, f"{now - timedelta(days=40):%Y-%m-%d}")
         m = snapshot(now, {b[0] for b in ex.submit(minute_bars, "TFEX:GO1!").result()})
-        # front month = the nearest contract still trading AT THE SNAPSHOT, also when it has expired since
-        front = {root: min((c for c in known.values() if c["root"] == root and datetime.fromisoformat(c["ltd"]) > m),
+        # the nearest contract on the snapshot's day that is not yet 2 trading days from its last (roll.py)
+        front = {root: min((c for c in known.values() if c["root"] == root and roll_day(c["ltd"], holidays) > f"{m:%Y-%m-%d}"),
                            key=lambda c: c["ltd"]) for root, *_ in PRODUCTS}
         f_fut = {c["symbol"]: ex.submit(minute_bars, tv_symbol(c["symbol"])) for c in front.values()}
         spot = {s: f.result() for s, f in f_spot.items()}

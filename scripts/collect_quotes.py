@@ -13,6 +13,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from roll import HOLIDAYS_JS, roll_day
 from seen import remember
 
 OUT = Path(__file__).resolve().parent.parent / "paper" / "quotes.json"
@@ -45,7 +46,7 @@ PAPER = {
 
 
 def fetch(start, end, symbols=None):
-    """(series list, {symbol: history rows, newest first})"""
+    """(series list, {symbol: history rows, newest first}, exchange holidays)"""
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -64,7 +65,7 @@ def fetch(start, end, symbols=None):
                 if (r.status === 404) return [s, []];
                 if (!r.ok) throw new Error(s + ' HTTP ' + r.status);
                 return [s, (await r.json()).data || []]; })))""", [symbols, f"{start:%d/%m/%Y}", f"{end:%d/%m/%Y}"])
-            return series, hist
+            return series, hist, set(page.evaluate(HOLIDAYS_JS, end.year))
         finally:
             browser.close()
 
@@ -77,10 +78,11 @@ def known(series, start):
     return list(remember("quotes", listed, f"{start:%Y-%m-%d}").values())
 
 
-def chosen(series, hist, as_of):
+def chosen(series, hist, as_of, holidays):
     """[(title, rows in the paper's layout, [(symbol, decimals)])], nearest month first:
-    the contracts of day as_of, so without those expired before it or listed after it."""
-    series = [s for s in series if s["ltd"][:10] >= as_of and any(d["date"][:10] <= as_of for d in hist[s["symbol"]])]
+    the contracts of day as_of, so without those listed after it, and without
+    those 2 trading days or less from their last (roll.py)."""
+    series = [s for s in series if roll_day(s["ltd"], holidays) > as_of and any(d["date"][:10] <= as_of for d in hist[s["symbol"]])]
     out = []
     for title, size, products in TABLES:
         group = []
@@ -124,7 +126,7 @@ def newest_complete(hist):
 
 def check():
     day = datetime(2026, 9, 4)
-    _, hist = fetch(day, day, list(PAPER))
+    _, hist, _ = fetch(day, day, list(PAPER))
     bad = 0
     for s, want in PAPER.items():
         got = values(next(iter(hist[s]), None), 4 if s.startswith("EURUSD") else 2)
@@ -137,10 +139,10 @@ def check():
 def build(now):
     """The tables of the newest 20:00 snapshot as of `now`."""
     end = now if now.hour >= 20 else now - timedelta(days=1)
-    series, hist = fetch(end - timedelta(days=14), end)
+    series, hist, holidays = fetch(end - timedelta(days=14), end)
     as_of = newest_complete(hist)
     tables = []
-    for title, size, group in chosen(series, hist, as_of):
+    for title, size, group in chosen(series, hist, as_of, holidays):
         rows = []
         for s, dp in group:
             v = values(next((d for d in hist[s] if d["date"][:10] == as_of), None), dp)
