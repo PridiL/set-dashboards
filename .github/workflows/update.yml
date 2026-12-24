@@ -1,0 +1,69 @@
+name: update
+
+# The TFEX tables of the Derivatives Paper tab, Bangkok time, Mon-Fri:
+#   10:17  futures table with the 10:00 prices (the free TFEX feed is 15 minutes late)
+#   20:00  investor types + daily quotations, 20:35 and 21:30 again (TFEX's figures are final from 20:30)
+# Every value is read back at its own 10:00 / 20:00, so each run refreshes whatever is due and a late or
+# extra run changes nothing. workflow_dispatch = the punctual trigger from an external scheduler;
+# the schedule below is the fallback, GitHub often starts it late.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1-5"    # 10:17
+    - cron: "47 3 * * 1-5"    # 10:47
+    - cron: "3 13 * * 1-5"    # 20:03
+    - cron: "37 13 * * 1-5"   # 20:37
+    - cron: "33 14 * * 1-5"   # 21:33
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  tables:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Bangkok
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -q playwright websockets
+          python -m playwright install --with-deps chromium
+      - name: Collect
+        id: collect
+        run: |
+          failed=""
+          for job in futures quotes investors; do
+            for i in 1 2 3; do
+              echo "== $job, try $i"
+              python scripts/collect_$job.py && break
+              if [ "$i" = 3 ]; then failed="$failed $job"; else sleep 45; fi
+            done
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+      - name: Publish what changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add paper/*.json scripts/seen_*.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "TFEX tables $(date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git push -q && break; git pull -q --rebase -X theirs; done
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status   # a push by this token may not start one
+      - name: Report failures
+        if: steps.collect.outputs.failed != ''
+        run: |
+          echo "::error::not updated:${{ steps.collect.outputs.failed }}"
+          exit 1

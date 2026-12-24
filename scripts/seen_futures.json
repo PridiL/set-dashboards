@@ -1,0 +1,128 @@
+{
+ "GOZ26": {
+  "root": "GO",
+  "symbol": "GOZ26",
+  "ltd": "2026-12-29T16:30:00+07:00",
+  "im": 105420,
+  "tick_value": 30.0
+ },
+ "GOH27": {
+  "root": "GO",
+  "symbol": "GOH27",
+  "ltd": "2027-03-30T16:30:00+07:00",
+  "im": 105420,
+  "tick_value": 30.0
+ },
+ "GF10Z26": {
+  "root": "GF10",
+  "symbol": "GF10Z26",
+  "ltd": "2026-12-29T16:30:00+07:00",
+  "im": 50204,
+  "tick_value": 100
+ },
+ "GF10G27": {
+  "root": "GF10",
+  "symbol": "GF10G27",
+  "ltd": "2027-02-25T16:30:00+07:00",
+  "im": 50204,
+  "tick_value": 100
+ },
+ "SVFZ26": {
+  "root": "SVF",
+  "symbol": "SVFZ26",
+  "ltd": "2026-12-29T16:55:00+07:00",
+  "im": 26320,
+  "tick_value": 30.0
+ },
+ "SVFH27": {
+  "root": "SVF",
+  "symbol": "SVFH27",
+  "ltd": "2027-03-30T16:55:00+07:00",
+  "im": 26320,
+  "tick_value": 30.0
+ },
+ "USDZ26": {
+  "root": "USD",
+  "symbol": "USDZ26",
+  "ltd": "2026-12-29T11:00:00+07:00",
+  "im": 770,
+  "tick_value": 10.0
+ },
+ "USDF27": {
+  "root": "USD",
+  "symbol": "USDF27",
+  "ltd": "2027-01-28T11:00:00+07:00",
+  "im": 770,
+  "tick_value": 10.0
+ },
+ "EURUSDZ26": {
+  "root": "EURUSD",
+  "symbol": "EURUSDZ26",
+  "ltd": "2026-12-29T11:00:00+07:00",
+  "im": 665,
+  "tick_value": 3.0
+ },
+ "EURUSDH27": {
+  "root": "EURUSD",
+  "symbol": "EURUSDH27",
+  "ltd": "2027-03-30T11:00:00+07:00",
+  "im": 665,
+  "tick_value": 3.0
+ },
+ "USDJPYZ26": {
+  "root": "USDJPY",
+  "symbol": "USDJPYZ26",
+  "ltd": "2026-12-29T11:00:00+07:00",
+  "im": 1225,
+  "tick_value": 3.0
+ },
+ "USDJPYH27": {
+  "root": "USDJPY",
+  "symbol": "USDJPYH27",
+  "ltd": "2027-03-30T11:00:00+07:00",
+  "im": 1225,
+  "tick_value": 3.0
+ },
+ "EURZ26": {
+  "root": "EUR",
+  "symbol": "EURZ26",
+  "ltd": "2026-12-29T11:00:00+07:00",
+  "im": 770,
+  "tick_value": 10.0
+ },
+ "EURF27": {
+  "root": "EUR",
+  "symbol": "EURF27",
+  "ltd": "2027-01-28T11:00:00+07:00",
+  "im": 770,
+  "tick_value": 10.0
+ },
+ "JPYZ26": {
+  "root": "JPY",
+  "symbol": "JPYZ26",
+  "ltd": "2026-12-29T11:00:00+07:00",
+  "im": 560,
+  "tick_value": 10.0
+ },
+ "JPYF27": {
+  "root": "JPY",
+  "symbol": "JPYF27",
+  "ltd": "2027-01-28T11:00:00+07:00",
+  "im": 560,
+  "tick_value": 10.0
+ },
+ "MGOZ26": {
+  "root": "MGO",
+  "symbol": "MGOZ26",
+  "ltd": "2026-12-29T16:30:00+07:00",
+  "im": 10542,
+  "tick_value": 3.0
+ },
+ "MGOH27": {
+  "root": "MGO",
+  "symbol": "MGOH27",
+  "ltd": "2027-03-30T16:30:00+07:00",
+  "im": 10542,
+  "tick_value": 3.0
+ }
+}
