@@ -108,6 +108,32 @@ def spot_bars(symbol):
 
 
 def gta_mid():
+    """([(announcement time, bar mid price)], the time from which that list is complete)."""
+    try:
+        return association(), 0
+    except Exception as e:                      # the association's site refuses cloud servers
+        print(f"  gold association site: {e} - using Finnomena's copy")
+        return finnomena(datetime.now(ICT))
+
+
+def finnomena(now):
+    """Finnomena republishes the association's announcements (same prices and times, checked 2026-12-24): all of
+    today's, but only the last one of each earlier day. createdAt is Bangkok time in spite of its Z."""
+    def get(period):
+        req = urllib.request.Request("https://www.finnomena.com/fn3/api/gold/trader/history/graph?sampling=0&period=" + period,
+                                     headers={"User-Agent": "price-table/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)["data"]
+    got = {}
+    for x in get("1W") + get("1D"):
+        buy, sell = float(x["barBuyPrice"]), float(x["barSellPrice"])
+        if not 0 < sell - buy <= 1000:
+            raise RuntimeError(f"gold price looks wrong: {x}")
+        got[datetime.fromisoformat(x["createdAt"][:19]).replace(tzinfo=ICT).timestamp()] = (buy + sell) / 2
+    return sorted(got.items()), now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+
+
+def association():
     """[(announcement time, bar mid price)], oldest first. The newest day's announcements carry buy and
     sell; the hourly history of earlier days holds only the SELL price, so there mid = sell - half the
     newest buy/sell spread (200 baht in Dec 2026)."""
@@ -153,12 +179,19 @@ def snapshot(now, gold):
     raise RuntimeError("no TFEX trading before 10:00 found in the last 12 days")
 
 
+def published(day, symbol):
+    """The premium already published for this very snapshot, if any."""
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    row = next((r for r in old.get("rows", []) if r["symbol"] == symbol), {}) if old.get("as_of") == day else {}
+    return {k: row[k] for k in ("premium", "futures", "spot", "traded") if k in row}
+
+
 def build(now):
     """The table of the newest 10:00 snapshot as of `now`."""
     with ThreadPoolExecutor(8) as ex:
         f_tfex, f_gta = ex.submit(tfex_contracts), ex.submit(gta_mid)
         f_spot = {s: ex.submit(spot_bars, s) for s in SPOTS}
-        contracts, gta = f_tfex.result(), f_gta.result()
+        contracts, (gta, gta_from) = f_tfex.result(), f_gta.result()
         known = remember("futures", {c["symbol"]: c for cs in contracts.values() for c in cs}, f"{now - timedelta(days=40):%Y-%m-%d}")
         m = snapshot(now, {b[0] for b in ex.submit(minute_bars, "TFEX:GO1!").result()})
         # front month = the nearest contract still trading AT THE SNAPSHOT, also when it has expired since
@@ -178,6 +211,8 @@ def build(now):
         f = before(fut[c["symbol"]], mt)
         if f:
             def at(s, t=f[0]):
+                if s == "GTA" and t < gta_from:
+                    raise LookupError("that day's gold announcements are no longer available")
                 b = before(spot[s], t + 60)          # the same minute, or the last quote before it
                 if not b or (s != "GTA" and t - b[0] > 1800):
                     raise LookupError(f"no {s} quote near {datetime.fromtimestamp(t, ICT):%d %b %H:%M}")
@@ -187,7 +222,9 @@ def build(now):
                 row.update(premium=round(f[1] - sp, dp), futures=f[1], spot=round(sp, 5),
                            traded=datetime.fromtimestamp(f[0], ICT).strftime("%Y-%m-%d %H:%M"))
             except LookupError as e:
-                print(f"  {root}: {e}")
+                kept = published(m.strftime("%Y-%m-%d"), c["symbol"])
+                print(f"  {root}: {e}" + (" - keeping the published premium" if kept else ""))
+                row.update(kept)
         rows.append(row)
         print(f"  {row['symbol']:<10} {row['ltd']} tick {row['tick_value']:>6} premium {row['premium']} "
               f"({row.get('futures')} - {row.get('spot')} at {row.get('traded')}) IM {marg[root][0]} / TFEX {c['im']}")
