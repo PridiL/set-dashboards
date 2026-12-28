@@ -128,5 +128,40 @@
   "symbol": "SVFH27",
   "instrumentId": "SVF_FC",
   "ltd": "2027-03-30T16:55:00+07:00"
+ },
+ "GF10M27": {
+  "symbol": "GF10M27",
+  "instrumentId": "GF10_FC",
+  "ltd": "2027-06-29T16:30:00+07:00"
+ },
+ "GFM27": {
+  "symbol": "GFM27",
+  "instrumentId": "GF50_FC",
+  "ltd": "2027-06-29T16:30:00+07:00"
+ },
+ "MGOM27": {
+  "symbol": "MGOM27",
+  "instrumentId": "MGO_FC",
+  "ltd": "2027-06-29T16:30:00+07:00"
+ },
+ "SVFM27": {
+  "symbol": "SVFM27",
+  "instrumentId": "SVF_FC",
+  "ltd": "2027-06-29T16:55:00+07:00"
+ },
+ "USDM27": {
+  "symbol": "USDM27",
+  "instrumentId": "USD_FC",
+  "ltd": "2027-06-29T11:00:00+07:00"
+ },
+ "EURM27": {
+  "symbol": "EURM27",
+  "instrumentId": "EUR_FC",
+  "ltd": "2027-06-29T11:00:00+07:00"
+ },
+ "JPYM27": {
+  "symbol": "JPYM27",
+  "instrumentId": "JPY_FC",
+  "ltd": "2027-06-29T11:00:00+07:00"
  }
 }
