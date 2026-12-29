@@ -3,7 +3,7 @@
   "root": "GO",
   "symbol": "GOZ26",
   "ltd": "2026-12-29T16:30:00+07:00",
-  "im": 105420,
+  "im": null,
   "tick_value": 30.0
  },
  "GOH27": {
@@ -17,7 +17,7 @@
   "root": "GF10",
   "symbol": "GF10Z26",
   "ltd": "2026-12-29T16:30:00+07:00",
-  "im": 50204,
+  "im": null,
   "tick_value": 100
  },
  "GF10G27": {
@@ -31,7 +31,7 @@
   "root": "SVF",
   "symbol": "SVFZ26",
   "ltd": "2026-12-29T16:55:00+07:00",
-  "im": 26320,
+  "im": null,
   "tick_value": 30.0
  },
  "SVFH27": {
@@ -45,7 +45,7 @@
   "root": "USD",
   "symbol": "USDZ26",
   "ltd": "2026-12-29T11:00:00+07:00",
-  "im": 770,
+  "im": null,
   "tick_value": 10.0
  },
  "USDF27": {
@@ -59,7 +59,7 @@
   "root": "EURUSD",
   "symbol": "EURUSDZ26",
   "ltd": "2026-12-29T11:00:00+07:00",
-  "im": 665,
+  "im": null,
   "tick_value": 3.0
  },
  "EURUSDH27": {
@@ -73,7 +73,7 @@
   "root": "USDJPY",
   "symbol": "USDJPYZ26",
   "ltd": "2026-12-29T11:00:00+07:00",
-  "im": 1225,
+  "im": null,
   "tick_value": 3.0
  },
  "USDJPYH27": {
@@ -87,7 +87,7 @@
   "root": "EUR",
   "symbol": "EURZ26",
   "ltd": "2026-12-29T11:00:00+07:00",
-  "im": 770,
+  "im": null,
   "tick_value": 10.0
  },
  "EURF27": {
@@ -101,7 +101,7 @@
   "root": "JPY",
   "symbol": "JPYZ26",
   "ltd": "2026-12-29T11:00:00+07:00",
-  "im": 560,
+  "im": null,
   "tick_value": 10.0
  },
  "JPYF27": {
@@ -115,7 +115,7 @@
   "root": "MGO",
   "symbol": "MGOZ26",
   "ltd": "2026-12-29T16:30:00+07:00",
-  "im": 10542,
+  "im": null,
   "tick_value": 3.0
  },
  "MGOH27": {
